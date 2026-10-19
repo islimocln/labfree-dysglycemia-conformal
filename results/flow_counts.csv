@@ -1,0 +1,5 @@
+,train,test
+nhanes_participants,15560,11933
+age_20_plus,9232,7809
+no_diagnosed_diabetes,7812,6739
+hba1c_available,6821,4948

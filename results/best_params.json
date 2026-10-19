@@ -1,0 +1,22 @@
+{
+  "logreg": {
+    "clf__C": 0.0745934328572655
+  },
+  "lgbm": {
+    "clf__colsample_bytree": 0.8238450602706812,
+    "clf__learning_rate": 0.010011989304553251,
+    "clf__min_child_samples": 22,
+    "clf__n_estimators": 458,
+    "clf__num_leaves": 12,
+    "clf__reg_lambda": 0.3405978543532996,
+    "clf__subsample": 0.7669644012595116,
+    "clf__subsample_freq": 1
+  },
+  "mlp": {
+    "clf__alpha": 1.2087541473056957e-05,
+    "clf__hidden_layer_sizes": [
+      32
+    ],
+    "clf__learning_rate_init": 0.0027796975515266818
+  }
+}

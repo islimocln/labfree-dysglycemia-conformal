@@ -1,0 +1,2 @@
+metric,estimate,ci_low,ci_high,model
+auroc,0.6836446425056132,0.6682904471740948,0.6999933706664865,age_only

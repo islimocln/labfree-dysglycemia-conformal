@@ -1,0 +1,3 @@
+model,auroc_now,auroc_pilot,diff
+logreg,0.7366,0.7366,0.0
+lgbm,0.7481,0.7481,0.0
