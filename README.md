@@ -88,4 +88,4 @@ A citation will be added when the article is published. Until then, please cite 
 
 ## License
 
-Code: MIT. NHANES data are in the public domain (US federal government work).
+Code: [MIT](LICENSE). NHANES data are in the public domain (US federal government work).
