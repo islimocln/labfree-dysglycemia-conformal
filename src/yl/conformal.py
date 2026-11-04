@@ -56,6 +56,11 @@ def evaluate(in0, in1, y, w=None):
         sens_decided=wmean(pred == 1, decided & (y == 1)),
         spec_decided=wmean(pred == 0, decided & (y == 0)),
         missed_pos_rate=wmean(decided & (pred == 0), y == 1),  # pozitiflerin "negatif" denip geçilme oranı
+        # Küme türlerinin oranları (hakem R1): yalnızca {0} testten kurtarır; {1} doğrulama testine,
+        # {0,1} laboratuvara yönlendirilir. refer_rate = set01_rate + empty_rate.
+        set0_rate=wmean(in0 & ~in1),
+        set1_rate=wmean(in1 & ~in0),
+        set01_rate=wmean(in0 & in1),
     )
 
 

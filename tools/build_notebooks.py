@@ -438,6 +438,26 @@ age_ci = MT.performance_ci(tst.y.values, p_age)
 age_ci = age_ci.loc[["auroc"]].assign(model="age_only").rename_axis("metric").reset_index()
 age_ci.to_csv(f"{P['results']}/sens_age_only.csv", index=False)
 age_ci.round(3)'''),
+    ("md", """## 4.8 Alt grup kapsamaları için %95 GA (hakem R1)
+
+Mondrian (cinsiyet ve etnisite) ve etnisiteye göre koşullu kalibrasyon (etnisite) için kapsama, disglisemide kapsama ve yönlendirme oranına 1000 tekrarlı bootstrap GA. Eşikler sabit, yalnızca ilgili alt grubun doğrulama bireyleri yeniden örneklenir. Kalibrasyon ve doğrulama n'leri de verilir."""),
+    ("code", '''sexlab = {1: "Male", 2: "Female"}
+rows = []
+for method, (in0, in1) in sets.items():
+    groups = [("ethn", gt == g, gc == g, C.ETHN_LABELS[int(g)]) for g in np.unique(gt)]
+    if method == "mondrian":
+        groups = [("sex", tst.sex.values == s, cal.sex.values == s, sexlab[s]) for s in (2, 1)] + groups
+    for var, m, mc, lab in groups:
+        ii = np.where(m)[0]
+        a0, a1, ay = in0[ii], in1[ii], yt_[ii]
+        b = MT.bootstrap(lambda i: CF.evaluate(a0[i], a1[i], ay[i]), len(ii))
+        row = dict(method=method, variable=var, group=lab, n_cal=int(mc.sum()), n_cal_pos=int(yc_[mc].sum()),
+                   n_test=len(ii), n_test_pos=int(ay.sum()))
+        for k in ["coverage", "coverage_pos", "coverage_neg", "refer_rate"]:
+            row.update({k: b.loc[k, "estimate"], f"{k}_lo": b.loc[k, "ci_low"], f"{k}_hi": b.loc[k, "ci_high"]})
+        rows.append(row)
+sgci = pd.DataFrame(rows); sgci.to_csv(f"{P['results']}/subgroup_conformal_ci.csv", index=False)
+sgci[["method", "group", "n_cal", "n_test", "coverage", "coverage_lo", "coverage_hi", "coverage_pos", "coverage_pos_lo", "coverage_pos_hi"]].round(3)'''),
 ]
 
 
