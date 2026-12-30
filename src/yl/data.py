@@ -15,7 +15,8 @@ def fetch(cycle, module, raw_dir):
     if not os.path.exists(path):
         url = C.BASE_URL.format(yr=C.CYCLES[cycle]["yr"], f=f)
         print("indiriliyor:", url)
-        urllib.request.urlretrieve(url, path)
+        urllib.request.urlretrieve(url, path + ".part")   # yarım kalan indirme tam dosya sanılmasın
+        os.replace(path + ".part", path)
     df = pd.read_sas(path, format="xport")
     # read_sas XPT'deki 0'ı ~5.4e-79 olarak okur; gerçek sıfıra çevir.
     num = df.select_dtypes("number").columns
