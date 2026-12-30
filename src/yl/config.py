@@ -19,7 +19,7 @@ MODULES = ["DEMO", "GHB", "BMX", "BPXO", "DIQ", "SMQ", "PAQ", "BPQ", "MCQ"]
 MAIN_FEATURES = ["age", "male", "bmi", "waist", "sbp", "dbp", "told_htn", "ever_smoke",
                  "sedentary_min", "income_ratio", "educ", "ethn"]
 FEATURE_SETS = {
-    # Hocanın pilotuyla birebir aynı kodlama (7/9 cevapları 0 sayılır); yalnızca yeniden üretim için.
+    # Pilotla birebir aynı kodlama (7/9 cevapları 0 sayılır); yalnızca yeniden üretim için.
     "pilot": ["age", "male", "bmi", "waist", "sbp", "dbp", "told_htn_pilot", "ever_smoke_pilot",
               "sedentary_min", "income_ratio", "educ", "ethn"],
     # Ana analiz: 7/9 (bilmiyor/cevapsız) eksik değer kabul edilir.
@@ -58,7 +58,7 @@ ALPHA = 0.10
 ALPHAS = [0.05, 0.10, 0.15, 0.20, 0.30]
 N_BOOT = 1000
 
-# Hocanın raporundaki pilot test AUROC değerleri (yeniden üretim kontrolü)
+# Pilot çalışmanın test AUROC değerleri (yeniden üretim kontrolü)
 PILOT_REFERENCE = {"logreg": 0.7366, "lgbm": 0.7481}
 
 

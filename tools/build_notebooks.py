@@ -87,7 +87,7 @@ train, test = cohorts["train"], cohorts["test"]
 flow = pd.DataFrame(flows)
 flow.to_csv(f"{P['results']}/flow_counts.csv")
 flow'''),
-    ("code", '''# Hocanın raporuyla kontrol: eğitim 6821 / %35,8, test 4948 / %31,2
+    ("code", '''# Pilot çalışmayla kontrol: eğitim 6821 / %35,8, test 4948 / %31,2
 for name, d in cohorts.items():
     print(f"{name:5s} n={len(d)}  disglisemi={d.y.mean():.3f}  tanısız DM={d.y_dm.mean():.3f}")
 assert len(train) == 6821 and len(test) == 4948, "Kohort boyutu rapordan farklı!"'''),
@@ -100,7 +100,7 @@ t1'''),
     ("md", """## Harmonizasyon kontrolü
 
 - **Aile öyküsü (`MCQ300C`)** 2021–2023'te yok → yalnızca eğitim döngüsü içinde duyarlılık analizi (04).
-- **Boş zaman aktivitesi:** eğitimde evet/hayır (`PAQ650` şiddetli, `PAQ665` orta), testte sıklık (`PAD810Q`, `PAD790Q`; >0 → evet). Eşleştirme makul ama **kod kitabından teyit edilmeli**: https://wwwn.cdc.gov/nchs/nhanes/
+- **Boş zaman aktivitesi:** eğitimde evet/hayır (`PAQ650` şiddetli, `PAQ665` orta), testte sıklık (`PAD810Q`, `PAD790Q`; >0 → evet). Soru biçimleri farklı olduğu için eşleştirme yaklaşıktır; kod kitapları: https://wwwn.cdc.gov/nchs/nhanes/
 
 Aşağıda iki döngüdeki oranlar ve eksiklik karşılaştırılıyor. Oranlar çok farklıysa harmonizasyon şüphelidir."""),
     ("code", '''cols = ["vig_rec", "mod_rec", "fam_dm", "told_htn", "ever_smoke", "sedentary_min"]
@@ -119,7 +119,7 @@ NOTEBOOKS["02_models"] = [
     ("md", """# 02 · Modeller: pilot yeniden üretimi, CV ile ayar, zamansal test
 
 1. Eğitim döngüsü **fit (%75)** ve **kalibrasyon (%25)** olarak bölünür. Kalibrasyon seti yalnızca konformal eşik için kullanılır (03).
-2. Pilot yeniden üretilir: hocanın sayıları (AUROC 0,737 / 0,748) tutmalı.
+2. Pilot yeniden üretilir: pilot değerleri (AUROC 0,737 / 0,748) tutmalı.
 3. LogReg, LightGBM ve MLP **yalnızca fit seti üzerinde** 5 katlı stratifiye CV ile ayarlanır.
 4. Zamansal test: AUROC, AUPRC, Brier, kalibrasyon eğimi/kesişimi, 1000 tekrarlı bootstrap %95 GA → **Tablo 2**.
 5. ROC + kalibrasyon + karar eğrisi → **Şekil 2**."""),
@@ -204,7 +204,7 @@ dca.to_csv(f"{P['results']}/decision_curve.csv", index=False)'''),
 NOTEBOOKS["03_uncertainty"] = [
     ("md", """# 03 · Konformal triyaj, alt gruplar ve SHAP
 
-- **Marjinal konformal:** genel kapsama ≥ 1-α garantisi (hocanın pilotu).
+- **Marjinal konformal:** genel kapsama ≥ 1-α garantisi (pilottaki yöntem).
 - **Mondrian (sınıf koşullu):** pozitif ve negatif sınıf için **ayrı ayrı** ≥ 1-α garantisi. Pilotta karar verilen kişilerde duyarlılık ~%37 idi; yani marjinal yöntem pozitifleri kaçırabiliyor. Mondrian bunu sınırlar ve klinik açıdan ana sonuç adayıdır.
 - Kantil `method="higher"` ile hesaplanır (sonlu örnek garantisi).
 
@@ -285,9 +285,7 @@ NOTEBOOKS["04_sensitivity"] = [
 3. **Aile öyküsü** (yalnızca eğitim döngüsünde): eğitim döngüsü içinde 5 katlı CV ile var/yok karşılaştırması.
 4. **Etnisitesiz model:** ırk/etnisite çıkarılınca ayrım ve konformal performans ne kadar değişiyor?
 5. **Etnisiteye göre grup koşullu konformal:** her etnik grup × sınıf için ayrı eşik; NH Black grubundaki kapsama kaybı düzeliyor mu?
-6. **Hocanın pilotu ile karşılaştırma:** AUROC artışının kaynağı ve kaçırılan pozitif oranı.
-
-Sonuçlar değişmiyorsa makalede tek cümle; değişiyorsa bir paragraf."""),
+6. **Pilot ile karşılaştırma:** AUROC artışının kaynağı ve kaçırılan pozitif oranı."""),
     ("code", HEADER),
     ("code", LOAD_COHORT + '''
 import json
@@ -387,15 +385,15 @@ for method, (in0, in1) in sets.items():
                          n_cal_pos=int(yc_[mc].sum()), n_test=int(m.sum()), **CF.evaluate(in0[m], in1[m], yt_[m])))
 grp = pd.DataFrame(rows); grp.to_csv(f"{P['results']}/sens_group_conformal.csv", index=False)
 grp.pivot(index="group", columns="method", values=["coverage", "coverage_pos", "refer_rate"]).round(3)'''),
-    ("md", """## 4.6 Hocanın pilotu ile karşılaştırma: ne değişti, neden daha iyi?
+    ("md", """## 4.6 Pilot ile karşılaştırma
 
 **A. AUROC'u adım adım ayrıştırma.** Her satır bir öncekine tek bir değişiklik ekler:
-1. `pilot`: hocanın defteri (etnisite sayısal, 7/9 cevapları 0, varsayılan hiperparametreler)
+1. `pilot`: pilot kurulum (etnisite sayısal, 7/9 cevapları 0, varsayılan hiperparametreler)
 2. `+ethn_onehot`: etnisite kategorik olur (LogReg/MLP'de one-hot, LightGBM'de yerel kategorik)
 3. `+missing_7_9`: "bilmiyor/cevapsız" cevapları 0 değil eksik sayılır
 4. `+tuned`: CV ile ayarlı hiperparametreler (= 02'nin son modeli)
 
-**B. Konformal:** hocanın yöntemi (pilot modeli, marjinal, doğrusal ara değerli kantil) ile bizimkiler (ayarlı model; marjinal ve Mondrian, `higher` kantil). Pilotta pozitif sınıf kapsaması raporlanmamıştı."""),
+**B. Konformal:** pilot yöntemi (pilot modeli, marjinal, doğrusal ara değerli kantil) ile ana analiz (ayarlı model; marjinal ve Mondrian, `higher` kantil). Pilotta pozitif sınıf kapsaması raporlanmamıştı."""),
     ("code", '''steps = {}
 for n in ["logreg", "lgbm"]:
     fp = C.FEATURE_SETS["pilot"]
@@ -414,7 +412,7 @@ print("Pilot yeniden üretim:", dec[dec.step == "1_pilot"].set_index("model").au
 display(dec.pivot(index="step", columns="model", values="auroc").round(4))
 
 def pilot_conformal(p_cal, y_cal, p_test, y_test, alpha):
-    """Hocanın defterindeki hali: np.quantile varsayılanı (doğrusal ara değer)."""
+    """Pilottaki hali: np.quantile varsayılanı (doğrusal ara değer)."""
     s = CF.scores(p_cal, y_cal); n_ = len(s)
     q = float(np.quantile(s, min(1.0, np.ceil((n_ + 1) * (1 - alpha)) / n_)))
     return dict(method="pilot_marginal_linear", alpha=alpha, q0=q, q1=q, **CF.evaluate(*CF.predict_sets(p_test, q, q), y_test))
@@ -430,7 +428,7 @@ cmp = pd.DataFrame(rows); cmp.to_csv(f"{P['results']}/pilot_vs_ours_conformal.cs
 cmp[["model", "source", "method", "coverage", "coverage_pos", "coverage_neg", "refer_rate", "missed_pos_rate", "acc_decided"]].round(3)'''),
     ("md", """## 4.7 Yalnızca yaşla kurulan model
 
-SHAP'ta yaş açık ara en güçlü öngörücü. Hakemin "AUROC'un ne kadarı yalnızca yaştan geliyor?" sorusuna cevap: aynı fit setinde tek değişkenli lojistik regresyon, zamansal testte AUROC ve bootstrap %95 GA."""),
+SHAP'ta yaş açık ara en güçlü öngörücü. AUROC'un ne kadarının yalnızca yaştan geldiğini görmek için: aynı fit setinde tek değişkenli lojistik regresyon, zamansal testte AUROC ve bootstrap %95 GA."""),
     ("code", '''from sklearn.linear_model import LogisticRegression
 m_age = LogisticRegression().fit(fit[["age"]], fit.y)
 p_age = m_age.predict_proba(tst[["age"]])[:, 1]
@@ -438,7 +436,7 @@ age_ci = MT.performance_ci(tst.y.values, p_age)
 age_ci = age_ci.loc[["auroc"]].assign(model="age_only").rename_axis("metric").reset_index()
 age_ci.to_csv(f"{P['results']}/sens_age_only.csv", index=False)
 age_ci.round(3)'''),
-    ("md", """## 4.8 Alt grup kapsamaları için %95 GA (hakem R1)
+    ("md", """## 4.8 Alt grup kapsamaları için %95 GA
 
 Mondrian (cinsiyet ve etnisite) ve etnisiteye göre koşullu kalibrasyon (etnisite) için kapsama, disglisemide kapsama ve yönlendirme oranına 1000 tekrarlı bootstrap GA. Eşikler sabit, yalnızca ilgili alt grubun doğrulama bireyleri yeniden örneklenir. Kalibrasyon ve doğrulama n'leri de verilir."""),
     ("code", '''sexlab = {1: "Male", 2: "Female"}

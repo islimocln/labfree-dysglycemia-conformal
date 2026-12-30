@@ -75,7 +75,7 @@ def make_model(name, features, **params):
 
 
 def make_pilot_model(name):
-    """Hocanın pilot scriptindeki modellerin birebir kopyası."""
+    """Pilot scriptindeki modellerin birebir kopyası."""
     if name == "logreg":
         return make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
                              LogisticRegression(max_iter=2000, C=1.0))
